@@ -319,6 +319,7 @@ public extension Notification.Name {
     static let remoteAuthenticated = Notification.Name("remoteAuthenticated")
     static let remoteUpdate = Notification.Name("remoteUpdate")
     static let openWindow = Notification.Name("openWindow")
+    static let toggleAlwaysOnTop = Notification.Name("toggleAlwaysOnTop")
 }
 
 public var isARM: Bool {

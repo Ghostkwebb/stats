@@ -54,9 +54,14 @@ class ApplicationSettings: NSStackView {
         get { Store.shared.bool(key: "keep_menubar_positions", defaultValue: false) }
         set { Store.shared.set(key: "keep_menubar_positions", value: newValue) }
     }
+    private var alwaysOnTopState: Bool {
+        get { Store.shared.bool(key: "popup_alwaysOnTop", defaultValue: false) }
+        set { Store.shared.set(key: "popup_alwaysOnTop", value: newValue) }
+    }
     
     private var updateSelector: NSPopUpButton?
     private var startAtLoginBtn: NSSwitch?
+    private var alwaysOnTopBtn: NSSwitch?
     private var remoteControlBtn: NSSwitch?
     private var remoteUpdatesBtn: NSSwitch?
     
@@ -101,6 +106,10 @@ class ApplicationSettings: NSStackView {
             action: #selector(self.toggleLaunchAtLogin),
             state: LaunchAtLogin.isEnabled
         )
+        self.alwaysOnTopBtn = switchView(
+            action: #selector(self.toggleAlwaysOnTop),
+            state: self.alwaysOnTopState
+        )
         
         scrollView.stackView.addArrangedSubview(PreferencesSection([
             PreferencesRow(localizedString("Check for updates"), component: self.updateSelector!),
@@ -118,6 +127,7 @@ class ApplicationSettings: NSStackView {
                 action: #selector(self.toggleMenuBarPosition),
                 state: self.keepMenuBarPosition
             )),
+            PreferencesRow(localizedString("Always on top"), component: self.alwaysOnTopBtn!),
             PreferencesRow(localizedString("macOS widgets"), component: switchView(
                 action: #selector(self.toggleSystemWidgetsUpdatesState),
                 state: self.systemWidgetsUpdatesState
@@ -240,6 +250,7 @@ class ApplicationSettings: NSStackView {
     
     internal func viewWillAppear() {
         self.startAtLoginBtn?.state = LaunchAtLogin.isEnabled ? .on : .off
+        self.alwaysOnTopBtn?.state = self.alwaysOnTopState ? .on : .off
         self.remoteControlBtn?.state = SystemStats.shared.control ? .on : .off
         
         self.planField?.stringValue = SystemStats.shared.plan?.rawValue.capitalized ?? "Free"
@@ -390,6 +401,11 @@ class ApplicationSettings: NSStackView {
     
     @objc private func toggleMenuBarPosition(_ sender: NSButton) {
         self.keepMenuBarPosition = sender.state == NSControl.StateValue.on
+    }
+    
+    @objc private func toggleAlwaysOnTop(_ sender: NSButton) {
+        self.alwaysOnTopState = sender.state == NSControl.StateValue.on
+        NotificationCenter.default.post(name: .toggleAlwaysOnTop, object: nil)
     }
     
     @objc private func importSettings() {

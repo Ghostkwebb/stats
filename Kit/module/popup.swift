@@ -111,8 +111,19 @@ public class PopupWindow: NSWindow, NSWindowDelegate {
         self.collectionBehavior = .moveToActiveSpace
         self.backgroundColor = .clear
         self.hasShadow = true
+        self.level = Store.shared.bool(key: "popup_alwaysOnTop", defaultValue: false) ? .floating : .normal
         self.setIsVisible(false)
         self.delegate = self
+        
+        NotificationCenter.default.addObserver(self, selector: #selector(self.updateLevel), name: .toggleAlwaysOnTop, object: nil)
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+    
+    @objc private func updateLevel() {
+        self.level = Store.shared.bool(key: "popup_alwaysOnTop", defaultValue: false) ? .floating : .normal
     }
     
     public func windowWillMove(_ notification: Notification) {
